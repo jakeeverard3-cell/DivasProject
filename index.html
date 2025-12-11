@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperpop Divas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: url('Media/note_cursor.jpeg'), auto;
+        }
+
+        body {
+            font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+            background: linear-gradient(to bottom, #5a9fd4 0%, #306ba3 100%);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            cursor: url('Media/note_cursor.jpeg'), auto;
+        }
+
+        .desktop {
+            width: 100%;
+            height: calc(100vh - 40px);
+            position: relative;
+            padding: 20px;
+            padding-top: 100px;
+        }
+
+        .icon {
+            width: 96px;
+            text-align: center;
+            margin-bottom: 24px;
+            cursor: pointer;
+            user-select: none;
+            position: absolute;
+        }
+
+        .icon-image {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, #ff6ec7 0%, #7b68ee 100%);
+            margin: 0 auto 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            color: white;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .icon-label {
+            color: white;
+            font-size: 13px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            padding: 2px 5px;
+        }
+
+        .icon:hover .icon-label {
+            background: rgba(49, 106, 197, 0.8);
+        }
+
+        .window {
+            position: absolute;
+            background: #ece9d8;
+            border: 2px solid;
+            border-color: #0831d9 #0831d9 #001ea0 #001ea0;
+            box-shadow: 4px 4px 8px rgba(0,0,0,0.4);
+            min-width: 400px;
+            min-height: 300px;
+            display: none;
+            flex-direction: column;
+        }
+
+        .window.active {
+            z-index: 1000;
+        }
+
+        .title-bar {
+            background: linear-gradient(to bottom, #0997ff 0%, #0053ee 100%);
+            padding: 3px 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+        }
+
+        .title-bar-text {
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .title-bar-controls {
+            display: flex;
+            gap: 2px;
+        }
+
+        .title-bar-button {
+            width: 21px;
+            height: 21px;
+            background: linear-gradient(to bottom, #dfe7f5 0%, #c2d5f0 100%);
+            border: 1px solid;
+            border-color: white #003c74 #003c74 white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .title-bar-button:active {
+            border-color: #003c74 white white #003c74;
+            background: linear-gradient(to top, #dfe7f5 0%, #c2d5f0 100%);
+        }
+
+        .window-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: white;
+            border-top: 1px solid #808080;
+            font-family: 'Courier New', 'Consolas', 'Monaco', monospace;
+        }
+
+        .window-body iframe {
+            pointer-events: auto;
+            display: block;
+        }
+        
+        .window-body video {
+            pointer-events: auto;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .window-body[style*="padding: 0"] {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .window-body[style*="padding: 0"] iframe,
+        .window-body[style*="padding: 0"] video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .dragging {
+            cursor: move !important;
+        }
+
+        .dragging * {
+            cursor: move !important;
+            user-select: none !important;
+        }
+
+        .dragging .window-body {
+            pointer-events: none !important;
+        }
+
+        .dragging .window-body iframe,
+        .dragging .window-body video {
+            pointer-events: none !important;
+        }
+
+        .window-body h2 {
+            color: #0831d9;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .window-body p {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .resize-handle {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 16px;
+            height: 16px;
+            cursor: nwse-resize;
+            background: linear-gradient(135deg, transparent 0%, transparent 50%, #808080 50%, #808080 100%);
+        }
+
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to bottom, #245edb 0%, #1941a5 100%);
+            border-top: 2px solid #1660e8;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.3);
+        }
+
+        .start-button {
+            background: linear-gradient(to bottom, #3ddc84 0%, #1d9e4f 100%);
+            border: 1px solid;
+            border-color: white #003c00 #003c00 white;
+            padding: 4px 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .start-button:active {
+            border-color: #003c00 white white #003c00;
+        }
+
+        .placeholder-text {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .ripple {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0);
+            animation: ripple-animation 1s ease-out forwards;
+            z-index: 1;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            box-shadow: 
+                0 0 0 2px rgba(255, 255, 255, 0.4),
+                0 0 0 4px rgba(255, 255, 255, 0.2);
+            /* Pixelated effect with slight rounding */
+            border-radius: 2px;
+            /* Create pixel-like appearance */
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes ripple-animation {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(5);
+                opacity: 0;
+            }
+        }
+        
+        .sequencer {
+            padding: 15px;
+            background: #ece9d8;
+            font-family: 'Courier New', 'Consolas', 'Monaco', monospace;
+        }
+        
+        .sequencer-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .sequencer-button {
+            background: linear-gradient(to bottom, #dfe7f5 0%, #c2d5f0 100%);
+            border: 1px solid;
+            border-color: white #003c74 #003c74 white;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .sequencer-button:active {
+            border-color: #003c74 white white #003c74;
+        }
+        
+        .sequencer-button.active {
+            background: linear-gradient(to bottom, #3ddc84 0%, #1d9e4f 100%);
+            color: white;
+        }
+        
+        .sequencer-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .sequencer-track {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .track-label {
+            width: 60px;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: right;
+            padding-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .track-samples {
+            display: flex;
+            gap: 5px;
+            margin-right: 10px;
+            width: 80px;
+            flex-shrink: 0;
+        }
+        
+        .sample-selector {
+            background: linear-gradient(to bottom, #dfe7f5 0%, #c2d5f0 100%);
+            border: 1px solid;
+            border-color: white #003c74 #003c74 white;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-size: 10px;
+            width: 80px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .sequencer-steps {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(to bottom, #dfe7f5 0%, #c2d5f0 100%);
+            border: 1px solid;
+            border-color: white #003c74 #003c74 white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+        
+        .step.active {
+            background: linear-gradient(to bottom, #ff6ec7 0%, #7b68ee 100%);
+            color: white;
+        }
+        
+        .step.playing {
+            box-shadow: 0 0 10px #00d4ff;
+        }
+        
+        .works-cited {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 2;
+            padding: 1in;
+            text-align: left;
+        }
+        
+        .works-cited h1 {
+            font-size: 12pt;
+            font-weight: normal;
+            text-align: center;
+            margin-bottom: 20px;
+            margin-top: 0;
+            text-transform: none;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        .works-cited p {
+            text-indent: -0.5in;
+            padding-left: 0.5in;
+            margin-bottom: 0;
+            margin-top: 0;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        .works-cited em {
+            font-style: italic;
+        }
+        
+        .title-container {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+            pointer-events: none;
+        }
+        
+        .color-selector-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .color-selector-label {
+            color: white;
+            font-size: 11px;
+            font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+        
+        .color-selector-input {
+            width: 40px;
+            height: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 3px;
+            cursor: pointer;
+            background: white;
+        }
+        
+        .ripple-toggle {
+            background: linear-gradient(to bottom, #dfe7f5 0%, #c2d5f0 100%);
+            border: 1px solid;
+            border-color: white #003c74 #003c74 white;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+        }
+        
+        .ripple-toggle:active {
+            border-color: #003c74 white white #003c74;
+        }
+        
+        .ripple-toggle.active {
+            background: linear-gradient(to bottom, #3ddc84 0%, #1d9e4f 100%);
+            color: white;
+        }
+        
+        .title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 48px;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 
+                4px 4px 0px #ff0080,
+                8px 8px 0px #7928ca,
+                12px 12px 0px #00d4ff,
+                16px 16px 20px rgba(0, 0, 0, 0.5);
+            letter-spacing: 4px;
+            animation: glitch 3s infinite;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            display: inline-block;
+        }
+        
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+        
+        @media (max-width: 768px) {
+            .title {
+                font-size: 24px;
+                letter-spacing: 2px;
+            }
+        }
+        
+        .welcome-screen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 99999 !important;
+            display: flex !important;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, #cc0066, #5a1f9e, #0099cc, #cc0066) !important;
+            background-size: 400% 400%;
+            animation: gradientShift 6s ease infinite;
+            font-family: 'Press Start 2P', cursive !important;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden;
+            transition: opacity 4s ease-out, visibility 4s ease-out;
+        }
+        
+        .welcome-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        
+        .welcome-pixel-text {
+            font-size: 64px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            color: #fff;
+            text-shadow: 
+                3px 3px 0 #cc0066,
+                -3px -3px 0 #0099cc;
+            animation: gentleGlitch 2s ease-in-out infinite alternate, scaleIn 0.8s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes gentleGlitch {
+            0%, 100% {
+                text-shadow: 
+                    3px 3px 0 #cc0066,
+                    -3px -3px 0 #0099cc;
+            }
+            50% {
+                text-shadow: 
+                    -3px 3px 0 #cc0066,
+                    3px -3px 0 #0099cc;
+            }
+        }
+        
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #fff;
+            margin-top: 40px;
+            text-align: center;
+            letter-spacing: 2px;
+            animation: fadeInUp 1s ease-out 0.5s both, pulse 2s ease-in-out 1.5s infinite;
+            text-shadow: 2px 2px 0 #cc0066, -2px -2px 0 #0099cc;
+            padding: 0 20px;
+            line-height: 1.8;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+        
+        .headphone-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            animation: bounce 1s ease-in-out 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .welcome-enter-button {
+            margin-top: 50px;
+            padding: 20px 40px;
+            font-size: 20px;
+            font-family: 'Press Start 2P', cursive !important;
+            color: #fff;
+            background: transparent;
+            border: 4px solid #fff;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 
+                4px 4px 0 #cc0066,
+                -4px -4px 0 #0099cc;
+            animation: fadeInUp 1s ease-out 1s both;
+            transition: all 0.3s ease;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        .welcome-enter-button:hover {
+            background: #fff;
+            color: #5a1f9e;
+            box-shadow: 
+                6px 6px 0 #cc0066,
+                -6px -6px 0 #0099cc;
+            transform: translate(-2px, -2px);
+        }
+        
+        .welcome-enter-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                2px 2px 0 #cc0066,
+                -2px -2px 0 #0099cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-pixel-text">WELCOME</div>
+        <div class="welcome-subtitle">
+            <div class="headphone-icon">🎧</div>
+            PLEASE TURN UP YOUR VOLUME<br>FOR THE BEST EXPERIENCE
+        </div>
+        <button class="welcome-enter-button" id="welcome-enter-button">Enter</button>
+    </div>
+    <div class="title-container">
+        <div class="title">HYPERPOP<br>DIVAS</div>
+    </div>
+    <div class="color-selector-container">
+        <span class="color-selector-label">BG:</span>
+        <input type="color" class="color-selector-input" id="bg-color-selector" value="#5a9fd4">
+        <span class="color-selector-label">Ripples:</span>
+        <button class="ripple-toggle" id="ripple-toggle">OFF</button>
+    </div>
+    <div class="desktop" id="desktop">
+        <div class="icon" data-window="wendy">
+            <div class="icon-image"><img src="Media/switchedonbach.jpg" alt="Wendy Carlos" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+            <div class="icon-label">Wendy Carlos</div>
+        </div>
+        <div class="icon" data-window="sophie">
+            <div class="icon-image"><img src="Media/sophie.jpeg" alt="SOPHIE" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+            <div class="icon-label">SOPHIE</div>
+        </div>
+        <div class="icon" data-window="underscores">
+            <div class="icon-image"><img src="Media/wallsocket.jpg" alt="Underscores" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+            <div class="icon-label">Underscores</div>
+        </div>
+        <div class="icon" data-window="jane">
+            <div class="icon-image"><img src="Media/revengseekerz.jpg" alt="Jane Remover" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+            <div class="icon-label">Jane Remover</div>
+        </div>
+        <div class="icon" data-window="foodhouse">
+            <div class="icon-image">🏠</div>
+            <div class="icon-label">Food House</div>
+        </div>
+        <div class="icon" data-window="create">
+            <div class="icon-image" style="background: transparent; box-shadow: none;">🎛️</div>
+        </div>
+    </div>
+
+    <div class="window" id="window-wendy">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>🎹</span>
+                <span>Wendy Carlos</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <h2>Wendy Carlos</h2>
+            <p>Wendy Carlos, born in 1939, is credited as a pioneer of electronic music, and played a big part in popularizing synthesizers. Wendy Carlos was famous for her arrangement of Switched on Bach, an arrangement of Bach on Moog synthesizers, as well as scores for movies such as Clockwork Orange, The Shining and more.</p>
+            
+            <p>Wendy Carlos publicly came out in a 1979 interview with Playboy. In the interview, Carlos compared her transgender identity to her music, emphasizing its divisiveness. Carlos said that Switched on Bach caused strong reactions from the public. People who are open and comfortable with all forms of music loved it, while people who were more traditional opposed it. Carlos emphasizes that the same is true for people's acceptance of transgender people. There is no middle ground of accepting, you either accept it, or you don't.</p>
+            
+            <p>This idea comparing electronic music to transgender identities is interesting and can be applied to many other transgender artists. Much of the electronic music created by the transgender community is very divisive and uses extreme sounds and production choices, leaving little room for middle ground.</p>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="window-sophie">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>✨</span>
+                <span>SOPHIE</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <h2>SOPHIE</h2>
+            <p>Sophie (1986-2021), was an electronic music artist and producer, known for her solo music, as well as collaborations with artists such as Kim Petras, Charli XCX, Madonna, Vince Staples, and more. Before focusing on her solo work, Sophie worked as a producer for large label artists like Charlie XCX and Madonna, her identity and appearance staying virtually unknown.</p>
+            
+            <p>However, in 2017 Sophie released the music video for her song "It's Okay to Cry." In the video, Sophie appears feminine, with her hair, makeup, and face visibly altered. She also reveals her chest throughout the video. This is significant because it is the first time Sophie has appeared in the public eye, and marks a shift in her public facing expression. Her previous solo music had been released with visuals unrelated to her, but this shifted her image as an artist.</p>
+            
+            <p>The other lead single, "Faceshopping," directly addresses Sophie's relationship with her appearance. Sophie's face often appears altered, whether that be through digital manipulation or plastic surgery. The song begins with the lyrics "My face is the front of shop/ My face is the real shop front/ My shop is the face I front/ I'm real when I shop my face." These lyrics demonstrate Sophie's use of her face for branding, talking about how her face is her "shop front." She talks about using her face as her "shop front," using imagery of coca-cola branding in her music video to emphasize the point that her face is her brand.</p>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="window-underscores">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>🎧</span>
+                <span>Underscores</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <h2>Underscores</h2>
+            <p>Underscores, April Harper Grey, has been a large contributor to the hyperpop and digicore scenes emerging around 2020. As her music has progressed, so has her image and artistry. She has increasingly used irony and obscurity to present her gender as somewhat obscure and undefined, both through her use of visual presentation, and through her lyrics and music.</p>
+            
+            <p>There are past ideas that define gender as a binary. Many non-binary people feel the pressure to present in a way that perfectly balances masculinity and femininity. In reality, non-binary people present in many different ways across the gender spectrum, and the idea that non-binary people need to present androgynously is outdated. For many, being non-binary is a way of avoiding categorization and labels, and refuse to conform to the labeling of gender. Underscores portrays this idea of non-conformity through her vocal techniques and the obstruction of her identity.</p>
+            
+            <p>Additionally, the horseshoe imagery on the Wallsocket album cover can be seen to represent the horseshoe theory, that when one leans so far into one thing, it becomes the opposite. This can be applied to Underscore's use of irony. That is, it is so extreme that it becomes sincerity. On "Johnny johnny johnny," underscores uses innocence and positivity to portray a disturbing situation of a young girl being taken advantage of, leaning so far into the happiness that it wraps around and portrays a dark meaning.</p>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="window-jane">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>🎵</span>
+                <span>Jane Remover</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <h2>Jane Remover</h2>
+            <p>Jane Remover has long been a part of the hyperpop and digicore scenes, originally going by the name DLTZK (pronounced Delete Zeek). In June of 2022, Jane Remover announced that they would be changing their name to "Jane Remover." This came not only with a new artist identity, but also a new gender identity. Jane came out as a transgender woman in 2022 and came out as nonbinary in 2025. As Jane became more open with their expression, their music became more expressive as well.</p>
+            
+            <p>Jane Remover's 2021 album Frailty, and 2023 album Census Designated took on a much more guitar-focused sound. Revengeseekers (2025) was sonically similar to Jane Remover's earlier work, highlighting EDM, rage, and hyperpop production. The album deals directly with themes of Jane Remover's relationship with their gender expression.</p>
+            
+            <p>Specifically, the song "JRJR" deals with Jane's relationship with their chosen name of Jane Remover. In "JRJR", Jane Remover says "So should I change my name again?/ JR, JR, JR, JR, JR, JR, JR, JR, JR, JR/ Bitch, I hate the way it rolls off the tongue, full circle." These lyrics highlight Jane Remover's tumultuous relationship with their name Jane Remover, and their contemplation of whether they should change it again.</p>
+            
+            <p>Additionally, Jane says "I wanna suck the life out of him, it's just as sad as mine." In an interview with music critic Anthony Fantano, Jane Remover describes this as a "zesty" bar. In this context, "zesty" is likely used to describe queerness, and the bar itself is overtly sexual. This comfort level with the explicit description of queer sexual acts is something that Jane has worked towards in their evolving forms of expression throughout their career as a musician.</p>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="window-foodhouse">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>🏠</span>
+                <span>Food House</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <h2>Food House</h2>
+            <p>Food House is a hyperpop duo composed of artists Fraxiom and Gupi. Food House is credited for contributing to the popularization of hyperpop around 2020, inspired by artists like 100 gecs. Food House leverages irony in their music often, as many of their songs are sung with a certain sarcastic attitude.</p>
+            
+            <p>In "Wendy Carlos" by whoTF, Folie, Forget Basement, and Fraxiom, they repeatedly say "I feel like Wendy Carlos." In this song, they pay homage to the electronic artist Wendy Carlos, who was publicly transgender in the 1960s and 1970s, and opened the door for many transgender people, especially in the specific space of electronic music.</p>
+            
+            <p>In this song, Fraxiom also uses irony to criticize famous EDM artist and DJ DedMau5, talking sarcastically about how DedMau5 goes by they/them pronouns. The tone is clearly sarcastic, and this is confirmed by the context that DedMau5 has faced criticism in the past for homophobic and transphobic tweets, as well as being banned on the streaming platform Twitch for spouting homophobic insults. Fraxiom repeatedly uses the pronouns he/him to refer to DedMau5, despite declaring DedMau5 goes by they/them pronouns. This can be seen as ironic criticism towards those who acknowledge peoples preferred pronouns while simultaneously misgendering them. Additionally, DedMau5 has never come out as non-binary, which further emphasizes and confirms the ironic nature of Fraxiom's lyrics in the song.</p>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="video-wendy">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>▶️</span>
+                <span>Wendy Carlos - Video</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body" style="padding: 0;">
+            <video controls style="width: 100%; height: 100%; object-fit: contain;">
+                <source src="videos/Wendy Carlos Interview 1989 BBC Two - automatic_bazooti (360p, h264).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="video-sophie">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>▶️</span>
+                <span>SOPHIE - Video</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body" style="padding: 0;">
+            <video controls style="width: 100%; height: 100%; object-fit: contain;">
+                <source src="videos/SOPHIE — Faceshopping (Official Video) - SOPHIE (1080p, h264).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="video-jane">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>▶️</span>
+                <span>Jane Remover - Video</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body" style="padding: 0;">
+            <video controls style="width: 100%; height: 100%; object-fit: contain;">
+                <source src="videos/Jane Remover — JRJRJR - Jane Remover (1080p, h264).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="video-underscores">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>▶️</span>
+                <span>Underscores - Video</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body" style="padding: 0;">
+            <video controls style="width: 100%; height: 100%; object-fit: contain;">
+                <source src="videos/underscores — Do It - underscores (1080p, h264).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="video-foodhouse">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>▶️</span>
+                <span>Food House - Video</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body" style="padding: 0;">
+            <video controls style="width: 100%; height: 100%; object-fit: contain;">
+                <source src="videos/WhoTF ft. Fraxiom - Wendy Carlos (Official Music Video) - flashmemories (1080p, h264).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="window-create">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>🎛️</span>
+                <span>Create - Sequencer</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body sequencer">
+            <div class="sequencer-controls">
+                <button class="sequencer-button" id="play-btn">▶ Play</button>
+                <button class="sequencer-button" id="stop-btn">⏹ Stop</button>
+                <span style="font-size: 11px;">BPM: <input type="number" id="bpm-input" value="120" min="60" max="200" style="width: 50px; font-size: 11px;"></span>
+            </div>
+            <div class="sequencer-grid">
+                <div class="sequencer-track">
+                    <div class="track-label">Kick</div>
+                    <div class="track-samples">
+                        <button class="sample-selector" data-track="kick">Sample 1</button>
+                    </div>
+                    <div class="sequencer-steps" data-track="kick">
+                        <div class="step" data-step="0"></div>
+                        <div class="step" data-step="1"></div>
+                        <div class="step" data-step="2"></div>
+                        <div class="step" data-step="3"></div>
+                        <div class="step" data-step="4"></div>
+                        <div class="step" data-step="5"></div>
+                        <div class="step" data-step="6"></div>
+                        <div class="step" data-step="7"></div>
+                        <div class="step" data-step="8"></div>
+                        <div class="step" data-step="9"></div>
+                        <div class="step" data-step="10"></div>
+                        <div class="step" data-step="11"></div>
+                        <div class="step" data-step="12"></div>
+                        <div class="step" data-step="13"></div>
+                        <div class="step" data-step="14"></div>
+                        <div class="step" data-step="15"></div>
+                    </div>
+                </div>
+                <div class="sequencer-track">
+                    <div class="track-label">Snare</div>
+                    <div class="track-samples">
+                        <button class="sample-selector" data-track="snare">Sample 1</button>
+                    </div>
+                    <div class="sequencer-steps" data-track="snare">
+                        <div class="step" data-step="0"></div>
+                        <div class="step" data-step="1"></div>
+                        <div class="step" data-step="2"></div>
+                        <div class="step" data-step="3"></div>
+                        <div class="step" data-step="4"></div>
+                        <div class="step" data-step="5"></div>
+                        <div class="step" data-step="6"></div>
+                        <div class="step" data-step="7"></div>
+                        <div class="step" data-step="8"></div>
+                        <div class="step" data-step="9"></div>
+                        <div class="step" data-step="10"></div>
+                        <div class="step" data-step="11"></div>
+                        <div class="step" data-step="12"></div>
+                        <div class="step" data-step="13"></div>
+                        <div class="step" data-step="14"></div>
+                        <div class="step" data-step="15"></div>
+                    </div>
+                </div>
+                <div class="sequencer-track">
+                    <div class="track-label">Bass</div>
+                    <div class="track-samples">
+                        <button class="sample-selector" data-track="bass">Sample 1</button>
+                    </div>
+                    <div class="sequencer-steps" data-track="bass">
+                        <div class="step" data-step="0"></div>
+                        <div class="step" data-step="1"></div>
+                        <div class="step" data-step="2"></div>
+                        <div class="step" data-step="3"></div>
+                        <div class="step" data-step="4"></div>
+                        <div class="step" data-step="5"></div>
+                        <div class="step" data-step="6"></div>
+                        <div class="step" data-step="7"></div>
+                        <div class="step" data-step="8"></div>
+                        <div class="step" data-step="9"></div>
+                        <div class="step" data-step="10"></div>
+                        <div class="step" data-step="11"></div>
+                        <div class="step" data-step="12"></div>
+                        <div class="step" data-step="13"></div>
+                        <div class="step" data-step="14"></div>
+                        <div class="step" data-step="15"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="window" id="window-works-cited">
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <span>📄</span>
+                <span>Works Cited</span>
+            </div>
+            <div class="title-bar-controls">
+                <button class="title-bar-button minimize-btn">_</button>
+                <button class="title-bar-button maximize-btn">□</button>
+                <button class="title-bar-button close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body works-cited">
+            <h1>Works Cited</h1>
+            <p>Brandle, Lars. "Deadmau5 Apologizes after Being Called out for 'Homophobic' Rant on Twitch -- UPDATE | Billboard." <em>Billboard</em>, 14 Feb. 2019, www.billboard.com/culture/pride/deadmau5-twitch-homophobic-rant-8498373/. Accessed 1 Dec. 2025.</p>
+            <p>Contributors, to. "American Composer and Electronic Musician (Born 1939)." <em>Wikipedia.org</em>, Wikimedia Foundation, Inc., 18 Jan. 2002, en.wikipedia.org/wiki/Wendy_Carlos. Accessed 1 Dec. 2025.</p>
+            <p>"Jane Remover – JRJRJR." <em>Genius</em>, 2025, genius.com/Jane-remover-jrjrjr-lyrics. Accessed 1 Dec. 2025.</p>
+            <p>JONES, PHOEBE. M.M. <em>Identity Through Excess: Trans Identities Expressed Through Hyperpop</em>. 2024.</p>
+            <p>"Playboy Interview: Wendy/Walter Carlos - Digital Transgender Archive." <em>Digitaltransgenderarchive.net</em>, 2025, www.digitaltransgenderarchive.net/files/nv935298c. Accessed 1 Dec. 2025.</p>
+            <p>Remover's, Jane. "Ringtone Mag." <em>Ringtone Mag</em>, 16 Apr. 2025, www.ringtonemag.com/articles/jane-removers-revengeseekerz-is-brash-bitter-and-brilliant. Accessed 1 Dec. 2025.</p>
+            <p>"Sophie Discography." <em>Wikipedia.org</em>, Wikimedia Foundation, Inc., 15 Dec. 2018, en.wikipedia.org/wiki/Sophie_discography. Accessed 1 Dec. 2025.</p>
+            <p>"WhoTF (Ft. Folie, Forget Basement & Fraxiom) – Wendy Carlos." <em>Genius</em>, 2022, genius.com/Whotf-wendy-carlos-lyrics. Accessed 1 Dec. 2025.</p>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <div class="taskbar">
+        <div class="start-button">
+            <span>⊞</span>
+            <span>start</span>
+        </div>
+    </div>
+
+    <script>
+        // Welcome screen and startup audio
+        let startupAudio = null;
+        
+        function playStartupAudio() {
+            if (!startupAudio) {
+                startupAudio = new Audio('sound fx/MO_US_atmosphere_portal_Bbmaj.wav');
+                startupAudio.volume = 0.7;
+                
+                // Try playing immediately
+                const playPromise = startupAudio.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        console.log('Autoplay blocked, will play on interaction:', error);
+                        // If autoplay is blocked, set up interaction handlers
+                        const tryPlay = () => {
+                            if (startupAudio && startupAudio.paused) {
+                                startupAudio.play().catch(console.error);
+                            }
+                        };
+                        document.addEventListener('click', tryPlay, { once: true });
+                        document.addEventListener('mousemove', tryPlay, { once: true });
+                        document.addEventListener('keydown', tryPlay, { once: true });
+                    });
+                }
+            } else if (startupAudio.paused) {
+                // If audio exists but is paused, try to play it
+                startupAudio.play().catch(console.error);
+            }
+        }
+        
+        // Try to play audio as early as possible
+        document.addEventListener('DOMContentLoaded', () => {
+            // Try to play immediately
+            playStartupAudio();
+            
+            // Make the welcome screen itself trigger audio on any interaction
+            // This way, as soon as the user moves their mouse (which they will when they see the screen), audio plays
+            const welcomeScreen = document.getElementById('welcome-screen');
+            if (welcomeScreen) {
+                // Try to play on mouse movement over welcome screen (most likely to happen automatically)
+                welcomeScreen.addEventListener('mousemove', () => {
+                    playStartupAudio();
+                }, { once: true });
+                
+                // Also try on click
+                welcomeScreen.addEventListener('click', () => {
+                    playStartupAudio();
+                }, { once: true });
+                
+                // Try on any key press
+                document.addEventListener('keydown', () => {
+                    playStartupAudio();
+                }, { once: true });
+            }
+        });
+        
+        window.addEventListener('load', () => {
+            // Try playing again on load
+            playStartupAudio();
+            
+            // Handle enter button click to fade out welcome screen
+            const enterButton = document.getElementById('welcome-enter-button');
+            const welcomeScreen = document.getElementById('welcome-screen');
+            
+            if (enterButton && welcomeScreen) {
+                enterButton.addEventListener('click', () => {
+                    // Wait 0.5 seconds before starting fade
+                    setTimeout(() => {
+                        // Add fade-out class to trigger transition
+                        welcomeScreen.classList.add('fade-out');
+                        
+                        // Remove welcome screen after fade completes (4 seconds)
+                        setTimeout(() => {
+                            welcomeScreen.style.display = 'none';
+                        }, 4000); // Match the transition duration
+                    }, 500); // Wait 0.5 seconds before starting fade
+                });
+            }
+        });
+        
+        let activeWindow = null;
+        let isDragging = false;
+        let isResizing = false;
+        let currentWindow = null;
+        let startX, startY, startWidth, startHeight, startLeft, startTop;
+        let zIndexCounter = 1000;
+        let openWindowCount = 0;
+        let isDraggingIcon = false;
+        let currentIcon = null;
+        let iconStartX, iconStartY;
+
+        // Count currently open windows
+        function countOpenWindows() {
+            return document.querySelectorAll('.window[style*="display: flex"]').length;
+        }
+
+        // Set initial positions for icons
+        let leftIconIndex = 0;
+        document.querySelectorAll('.icon').forEach((icon, index) => {
+            if (icon.dataset.window === 'create') {
+                // Position create icon on the right
+                icon.style.left = 'auto';
+                icon.style.right = '20px';
+                icon.style.top = '100px';
+            } else {
+                // Position other icons on the left
+                icon.style.left = '20px';
+                icon.style.right = 'auto';
+                icon.style.top = (100 + leftIconIndex * 120) + 'px';
+                leftIconIndex++;
+            }
+        });
+
+        // Icon dragging
+        document.querySelectorAll('.icon').forEach(icon => {
+            icon.addEventListener('mousedown', (e) => {
+                isDraggingIcon = true;
+                currentIcon = icon;
+                
+                const rect = icon.getBoundingClientRect();
+                iconStartX = e.clientX - rect.left;
+                iconStartY = e.clientY - rect.top;
+                
+                // Store initial position if not already set
+                if (!icon.style.left || icon.style.left === 'auto') {
+                    icon.style.left = rect.left + 'px';
+                }
+                if (!icon.style.top || icon.style.top === 'auto') {
+                    icon.style.top = rect.top + 'px';
+                }
+                
+                document.body.style.userSelect = 'none';
+                document.body.style.cursor = 'move';
+                
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        // Open window on icon click
+        document.querySelectorAll('.icon').forEach(icon => {
+            let clickTimer = null;
+            
+            icon.addEventListener('click', (e) => {
+                if (isDraggingIcon) {
+                    isDraggingIcon = false;
+                    currentIcon = null;
+                    document.body.style.userSelect = '';
+                    document.body.style.cursor = '';
+                    return;
+                }
+                
+                // Handle double-click
+                if (clickTimer === null) {
+                    clickTimer = setTimeout(() => {
+                        clickTimer = null;
+                    }, 300);
+                } else {
+                    clearTimeout(clickTimer);
+                    clickTimer = null;
+                    
+                    // Double-click detected
+                const artistName = icon.dataset.window;
+                const contentWindowId = 'window-' + artistName;
+                const videoWindowId = 'video-' + artistName;
+                
+                const contentWin = document.getElementById(contentWindowId);
+                const videoWin = document.getElementById(videoWindowId);
+                
+                    // Count windows before opening new ones
+                    const windowsBeforeOpen = countOpenWindows();
+                    const offsetX = windowsBeforeOpen * 15;
+                    const offsetY = windowsBeforeOpen * 15;
+                    
+                    // Open content window (centered between icons and video)
+                if (contentWin.style.display !== 'flex') {
+                    contentWin.style.display = 'flex';
+                        
+                        // Special sizing for sequencer window
+                        if (artistName === 'create') {
+                            contentWin.style.width = '720px';
+                            contentWin.style.height = '240px';
+                            contentWin.style.left = (Math.max(120, (window.innerWidth / 2) - 360) + offsetX) + 'px';
+                            contentWin.style.top = (20 + offsetY) + 'px';
+                        } else {
+                            // Center between icons (~100px) and video window (640px + 20px from right)
+                            // For most screens, this positions it roughly in the middle
+                            const viewportWidth = window.innerWidth;
+                            const iconsEnd = 120;
+                            const videoStart = viewportWidth - 640 - 20;
+                            const availableSpace = videoStart - iconsEnd;
+                            const centerPosition = iconsEnd + (availableSpace / 2) - 300; // 300 = half of 600px width
+                            contentWin.style.left = (Math.max(120, centerPosition) + offsetX) + 'px';
+                            contentWin.style.top = (20 + offsetY) + 'px';
+                            contentWin.style.width = '600px';
+                            contentWin.style.height = 'calc(100vh - 60px)';
+                        }
+                    contentWin.style.right = 'auto';
+                    contentWin.style.bottom = 'auto';
+                }
+                bringToFront(contentWin);
+                
+                // Open video window (top right)
+                if (videoWin) {
+                    if (videoWin.style.display !== 'flex') {
+                        videoWin.style.display = 'flex';
+                            const videoOffsetX = windowsBeforeOpen * 15;
+                            const videoOffsetY = windowsBeforeOpen * 15;
+                            videoWin.style.right = (20 - videoOffsetX) + 'px';
+                        videoWin.style.left = 'auto';
+                            videoWin.style.top = (20 + videoOffsetY) + 'px';
+                        videoWin.style.width = '640px';
+                        videoWin.style.height = '400px';
+                    }
+                    bringToFront(videoWin);
+                    }
+                    
+                    // Play audio for Sophie's page
+                    if (artistName === 'sophie') {
+                        const audio = new Audio('sound fx/SOPHIE_fx_03.wav');
+                        audio.play().catch(e => console.log('Audio play failed:', e));
+                    }
+                    
+                    // Play audio for Underscores page
+                    if (artistName === 'underscores') {
+                        const audio = new Audio('sound fx/MO_US_fx_impact_paparazzi.wav');
+                        audio.play().catch(e => console.log('Audio play failed:', e));
+                    }
+                    
+                    // Play audio for Food House page
+                    if (artistName === 'foodhouse') {
+                        const audio = new Audio('sound fx/MO_FOOD_synth_endless_mirror_C.wav');
+                        audio.play().catch(e => console.log('Audio play failed:', e));
+                    }
+                    
+                    // Play audio for Jane Remover page
+                    if (artistName === 'jane') {
+                        const audio = new Audio('sound fx/MO_JANE_bass_mouth_C.wav');
+                        audio.play().catch(e => console.log('Audio play failed:', e));
+                    }
+                    
+                    // Play audio for Wendy Carlos page
+                    if (artistName === 'wendy') {
+                        const audio = new Audio('sound fx/PM_GB_Synth_One_Shot_Pluck_Saw_C.wav');
+                        audio.play().catch(e => console.log('Audio play failed:', e));
+                    }
+                }
+            });
+        });
+
+        // Window dragging
+        document.querySelectorAll('.title-bar').forEach(titleBar => {
+            titleBar.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.title-bar-button')) return;
+                
+                currentWindow = titleBar.closest('.window');
+                bringToFront(currentWindow);
+                isDragging = true;
+                
+                // Prevent text selection globally
+                document.body.style.userSelect = 'none';
+                document.body.style.cursor = 'move';
+                
+                // Add dragging class to disable iframe pointer events
+                currentWindow.classList.add('dragging');
+                
+                // Get the actual current position
+                const rect = currentWindow.getBoundingClientRect();
+                
+                // Clear right/bottom positioning to use left/top for dragging
+                currentWindow.style.right = 'auto';
+                currentWindow.style.bottom = 'auto';
+                
+                // Set the current position explicitly based on where it actually is
+                currentWindow.style.left = rect.left + 'px';
+                currentWindow.style.top = rect.top + 'px';
+                
+                startX = e.clientX - rect.left;
+                startY = e.clientY - rect.top;
+                
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        // Window resizing
+        document.querySelectorAll('.resize-handle').forEach(handle => {
+            handle.addEventListener('mousedown', (e) => {
+                currentWindow = handle.closest('.window');
+                bringToFront(currentWindow);
+                isResizing = true;
+                
+                // Prevent text selection globally
+                document.body.style.userSelect = 'none';
+                
+                // Add dragging class to disable iframe pointer events
+                currentWindow.classList.add('dragging');
+                
+                startX = e.clientX;
+                startY = e.clientY;
+                startWidth = currentWindow.offsetWidth;
+                startHeight = currentWindow.offsetHeight;
+                
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging && currentWindow) {
+                e.preventDefault();
+                const newLeft = e.clientX - startX;
+                const newTop = e.clientY - startY;
+                
+                currentWindow.style.left = Math.max(0, newLeft) + 'px';
+                currentWindow.style.top = Math.max(0, newTop) + 'px';
+            }
+            
+            if (isResizing && currentWindow) {
+                e.preventDefault();
+                const deltaX = e.clientX - startX;
+                const deltaY = e.clientY - startY;
+                
+                currentWindow.style.width = Math.max(400, startWidth + deltaX) + 'px';
+                currentWindow.style.height = Math.max(300, startHeight + deltaY) + 'px';
+            }
+            
+            if (isDraggingIcon && currentIcon) {
+                e.preventDefault();
+                const newLeft = e.clientX - iconStartX;
+                const newTop = e.clientY - iconStartY;
+                
+                currentIcon.style.left = Math.max(0, newLeft) + 'px';
+                currentIcon.style.top = Math.max(0, newTop) + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            // Restore body styles
+            document.body.style.userSelect = '';
+            document.body.style.cursor = '';
+            
+            if (currentWindow) {
+                currentWindow.classList.remove('dragging');
+            }
+            isDragging = false;
+            isResizing = false;
+            currentWindow = null;
+            
+            isDraggingIcon = false;
+            currentIcon = null;
+        });
+
+        // Window controls
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const window = btn.closest('.window');
+                
+                // Stop video playback if this is a video window
+                const video = window.querySelector('video');
+                if (video) {
+                    video.pause();
+                    video.currentTime = 0; // Reset to beginning
+                }
+                
+                // Stop sequencer if this is the create/sequencer window
+                if (window.id === 'window-create') {
+                    // Stop the sequencer if it's playing
+                    const stopBtn = document.getElementById('stop-btn');
+                    if (stopBtn) {
+                        stopBtn.click();
+                    }
+                }
+                
+                window.style.display = 'none';
+                // Play audio when window is closed
+                const audio = new Audio('sound fx/SOPHIE_percussion_05.wav');
+                audio.play().catch(e => console.log('Audio play failed:', e));
+            });
+        });
+
+        document.querySelectorAll('.minimize-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.closest('.window').style.display = 'none';
+                // Play audio when window is minimized
+                const audio = new Audio('sound fx/SOPHIE_percussion_16.wav');
+                audio.play().catch(e => console.log('Audio play failed:', e));
+            });
+        });
+
+        document.querySelectorAll('.maximize-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const win = btn.closest('.window');
+                if (win.dataset.maximized === 'true') {
+                    win.style.width = win.dataset.oldWidth;
+                    win.style.height = win.dataset.oldHeight;
+                    win.style.left = win.dataset.oldLeft;
+                    win.style.top = win.dataset.oldTop;
+                    win.dataset.maximized = 'false';
+                } else {
+                    win.dataset.oldWidth = win.style.width;
+                    win.dataset.oldHeight = win.style.height;
+                    win.dataset.oldLeft = win.style.left;
+                    win.dataset.oldTop = win.style.top;
+                    win.style.width = 'calc(100vw - 20px)';
+                    win.style.height = 'calc(100vh - 60px)';
+                    win.style.left = '10px';
+                    win.style.top = '10px';
+                    win.dataset.maximized = 'true';
+                }
+                // Play audio when maximize button is pressed
+                const audio = new Audio('sound fx/SOPHIE_fx_04.wav');
+                audio.play().catch(e => console.log('Audio play failed:', e));
+            });
+        });
+
+        function bringToFront(win) {
+            document.querySelectorAll('.window').forEach(w => w.classList.remove('active'));
+            win.classList.add('active');
+            win.style.zIndex = ++zIndexCounter;
+        }
+
+        // Start button - open works cited window
+        document.querySelector('.start-button').addEventListener('click', () => {
+            const worksCitedWin = document.getElementById('window-works-cited');
+            if (worksCitedWin) {
+                if (worksCitedWin.style.display !== 'flex') {
+                    worksCitedWin.style.display = 'flex';
+                    worksCitedWin.style.left = '50%';
+                    worksCitedWin.style.right = 'auto';
+                    worksCitedWin.style.top = '50%';
+                    worksCitedWin.style.bottom = 'auto';
+                    worksCitedWin.style.width = '600px';
+                    worksCitedWin.style.height = '500px';
+                    worksCitedWin.style.transform = 'translate(-50%, -50%)';
+                }
+                bringToFront(worksCitedWin);
+            }
+        });
+
+        // Background color selector
+        document.getElementById('bg-color-selector').addEventListener('input', (e) => {
+            const color = e.target.value;
+            document.body.style.background = `linear-gradient(to bottom, ${color} 0%, ${adjustColor(color, -30)} 100%)`;
+        });
+        
+        // Helper function to adjust color brightness
+        function adjustColor(color, amount) {
+            const usePound = color[0] === '#';
+            const col = usePound ? color.slice(1) : color;
+            const num = parseInt(col, 16);
+            let r = (num >> 16) + amount;
+            let g = (num >> 8 & 0x00FF) + amount;
+            let b = (num & 0x0000FF) + amount;
+            r = r > 255 ? 255 : r < 0 ? 0 : r;
+            g = g > 255 ? 255 : g < 0 ? 0 : g;
+            b = b > 255 ? 255 : b < 0 ? 0 : b;
+            return (usePound ? '#' : '') + (r << 16 | g << 8 | b).toString(16).padStart(6, '0');
+        }
+
+        // Ripple effect toggle
+        let ripplesEnabled = false;
+        const rippleToggle = document.getElementById('ripple-toggle');
+        rippleToggle.textContent = 'OFF';
+        rippleToggle.classList.remove('active');
+        rippleToggle.addEventListener('click', () => {
+            ripplesEnabled = !ripplesEnabled;
+            rippleToggle.textContent = ripplesEnabled ? 'ON' : 'OFF';
+            rippleToggle.classList.toggle('active', ripplesEnabled);
+        });
+
+        // Ripple effect following cursor
+        let rippleTimeout = null;
+        document.addEventListener('mousemove', (e) => {
+            if (!ripplesEnabled) return;
+            
+            // Throttle ripple creation
+            if (rippleTimeout) return;
+            rippleTimeout = setTimeout(() => {
+                rippleTimeout = null;
+            }, 40); // Create ripple every 40ms for less extreme effect
+            
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = e.clientX + 'px';
+            ripple.style.top = e.clientY + 'px';
+            document.body.appendChild(ripple);
+            
+            // Remove ripple after animation
+            setTimeout(() => {
+                ripple.remove();
+            }, 1000);
+        });
+
+        // Sequencer functionality
+        const sequencerSamples = {
+            kick: ['sequencer/kick_1.wav', 'sequencer/kick_2.wav', 'sequencer/kick_3.wav'],
+            snare: ['sequencer/snare_1.wav', 'sequencer/snare_2.wav', 'sequencer/snare_3.wav'],
+            bass: ['sequencer/bass_1.wav', 'sequencer/bass_2.wav']
+        };
+        
+        const sequencerState = {
+            kick: { currentSample: 0, steps: Array(16).fill(false) },
+            snare: { currentSample: 0, steps: Array(16).fill(false) },
+            bass: { currentSample: 0, steps: Array(16).fill(false) }
+        };
+        
+        let isPlaying = false;
+        let currentStep = 0;
+        let sequencerInterval = null;
+        const audioElements = {};
+        
+        // Preload audio elements for each sample
+        function preloadAudioSamples() {
+            for (const track in sequencerSamples) {
+                audioElements[track] = [];
+                sequencerSamples[track].forEach((samplePath, index) => {
+                    const audio = new Audio(samplePath);
+                    audio.preload = 'auto';
+                    audio.volume = 0.8;
+                    audioElements[track].push(audio);
+                    console.log('Preloading:', samplePath);
+                });
+            }
+            console.log('All samples preloaded');
+        }
+        
+        // Play a sample using HTML5 Audio
+        function playSample(track, sampleIndex) {
+            try {
+                if (audioElements[track] && audioElements[track][sampleIndex]) {
+                    const audio = audioElements[track][sampleIndex].cloneNode();
+                    audio.volume = 0.8;
+                    audio.play().catch(e => {
+                        console.error('Error playing sample:', track, sampleIndex, e);
+                    });
+                    console.log('Playing:', track, 'sample', sampleIndex);
+                } else {
+                    console.warn('Sample not available:', track, sampleIndex);
+                }
+            } catch (e) {
+                console.error('Error playing sample:', e);
+            }
+        }
+        
+        // Update sample selector button text
+        function updateSampleSelector(track) {
+            const button = document.querySelector(`.sample-selector[data-track="${track}"]`);
+            const sampleNum = sequencerState[track].currentSample + 1;
+            const totalSamples = sequencerSamples[track].length;
+            button.textContent = `Sample ${sampleNum}/${totalSamples}`;
+        }
+        
+        // Step click handler
+        document.querySelectorAll('.step').forEach(step => {
+            step.addEventListener('click', () => {
+                const track = step.closest('.sequencer-steps').dataset.track;
+                const stepIndex = parseInt(step.dataset.step);
+                sequencerState[track].steps[stepIndex] = !sequencerState[track].steps[stepIndex];
+                step.classList.toggle('active', sequencerState[track].steps[stepIndex]);
+            });
+        });
+        
+        // Sample selector click handler
+        document.querySelectorAll('.sample-selector').forEach(button => {
+            button.addEventListener('click', () => {
+                const track = button.dataset.track;
+                sequencerState[track].currentSample = (sequencerState[track].currentSample + 1) % sequencerSamples[track].length;
+                updateSampleSelector(track);
+            });
+        });
+        
+        // Play button
+        document.getElementById('play-btn').addEventListener('click', () => {
+            if (isPlaying) return;
+            
+            isPlaying = true;
+            document.getElementById('play-btn').classList.add('active');
+            currentStep = 0;
+            
+            const bpm = parseInt(document.getElementById('bpm-input').value) || 120;
+            const stepDuration = (60 / bpm / 4) * 1000; // 16th notes
+            
+            console.log('Starting sequencer at', bpm, 'BPM');
+            
+            sequencerInterval = setInterval(() => {
+                // Remove playing class from all steps
+                document.querySelectorAll('.step').forEach(s => s.classList.remove('playing'));
+                
+                // Play active steps for current position
+                ['kick', 'snare', 'bass'].forEach(track => {
+                    if (sequencerState[track].steps[currentStep]) {
+                        playSample(track, sequencerState[track].currentSample);
+                        const stepEl = document.querySelector(`.sequencer-steps[data-track="${track}"] .step[data-step="${currentStep}"]`);
+                        if (stepEl) stepEl.classList.add('playing');
+                    }
+                });
+                
+                currentStep = (currentStep + 1) % 16;
+            }, stepDuration);
+        });
+        
+        // Stop button
+        document.getElementById('stop-btn').addEventListener('click', () => {
+            if (sequencerInterval) {
+                clearInterval(sequencerInterval);
+                sequencerInterval = null;
+            }
+            isPlaying = false;
+            currentStep = 0;
+            document.getElementById('play-btn').classList.remove('active');
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('playing'));
+        });
+        
+        // Initialize sample selectors
+        ['kick', 'snare', 'bass'].forEach(track => {
+            updateSampleSelector(track);
+        });
+        
+        // Preload samples when sequencer window is opened
+        const createWindow = document.getElementById('window-create');
+        if (createWindow) {
+            const observer = new MutationObserver((mutations) => {
+                if (createWindow.style.display === 'flex') {
+                    console.log('Sequencer window opened, preloading samples...');
+                    preloadAudioSamples();
+                }
+            });
+            observer.observe(createWindow, { attributes: true, attributeFilter: ['style'] });
+        }
+        
+        // Also preload on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => preloadAudioSamples(), 500);
+        });
+    </script>
+</body>
+</html>
